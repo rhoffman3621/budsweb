@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users — BudsWeb Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+  <style>
+    .users-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .search-input-wrap .form-input { padding-left: 36px; }
+
+    .user-row td { vertical-align: middle; }
+    .user-avatar-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .role-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 100px;
+      background: var(--bg-3);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .toggle-switch input:checked + .toggle-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: white;
+      top: 2px; left: 2px;
+      transition: transform var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(18px);
+    }
+
+    #userCount { font-size: 0.85rem; color: var(--text-2); }
+  </style>
+</head>
+<body class="admin-body">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="nav-logo-icon">🖼</div>
+      <span>BudsWeb</span>
+    </div>
+    <div class="sidebar-label">Admin Panel</div>
+    <nav class="sidebar-nav">
+      <a href="/admin/" class="sidebar-link">
+        <span class="sidebar-icon">◈</span> Dashboard
+      </a>
+      <a href="/admin/upload.html" class="sidebar-link">
+        <span class="sidebar-icon">⬆</span> Upload Images
+      </a>
+      <a href="/admin/users.html" class="sidebar-link active">
+        <span class="sidebar-icon">◎</span> Users
+      </a>
+      <a href="/" class="sidebar-link">
+        <span class="sidebar-icon">↩</span> View Gallery
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-user-info" id="adminUserInfo">
+        <div class="nav-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-username" id="adminUsername">Admin</div>
+          <div class="admin-role">Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm w-full" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-header">
+      <div>
+        <h1 class="admin-page-title">Users</h1>
+        <p class="text-muted text-sm">Manage registered accounts</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="users-toolbar">
+        <div class="search-input-wrap">
+          <span class="search-icon">⊕</span>
+          <input type="text" class="form-input" id="searchInput"
+            placeholder="Search users…" oninput="filterUsers()" />
+        </div>
+        <span id="userCount"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="usersTable">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th style="width:80px"></th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="5" class="table-loading"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let allUsers = [];
+    const currentUser = getUser();
+
+    async function loadUsers() {
+      const res = await apiFetch('/api/admin/users');
+      if (!res) return;
+      allUsers = await res.json();
+      renderUsers(allUsers);
+      document.getElementById('userCount').textContent = `${allUsers.length} total`;
+    }
+
+    function renderUsers(users) {
+      const body = document.getElementById('usersBody');
+      if (users.length === 0) {
+        body.innerHTML = '<tr><td colspan="5" class="text-muted" style="text-align:center;padding:32px">No users found</td></tr>';
+        return;
+      }
+
+      body.innerHTML = users.map(u => {
+        const isSelf = u.id === currentUser?.id;
+        return `
+          <tr class="user-row" id="user-row-${u.id}">
+            <td>
+              <div class="user-avatar-cell">
+                <div class="nav-avatar" style="width:32px;height:32px;font-size:13px;flex-shrink:0">
+                  ${u.username[0].toUpperCase()}
+                </div>
+                <div>
+                  <div style="font-weight:500">${escHtml(u.username)}</div>
+                  ${isSelf ? '<div class="text-sm text-muted">(you)</div>' : ''}
+                </div>
+              </div>
+            </td>
+            <td class="text-muted">${escHtml(u.email)}</td>
+            <td>
+              <div class="role-toggle">
+                <label class="toggle-switch" title="${isSelf ? 'Cannot change own role' : 'Toggle admin'}">
+                  <input type="checkbox" ${u.is_admin ? 'checked' : ''} ${isSelf ? 'disabled' : ''}
+                    onchange="toggleAdmin(${u.id}, this)" />
+                  <span class="toggle-track"></span>
+                </label>
+                <span>${u.is_admin ? '<span class="badge badge-accent">Admin</span>' : '<span class="badge badge-muted">User</span>'}</span>
+              </div>
+            </td>
+            <td class="text-muted">${formatDate(u.created_at)}</td>
+            <td>
+              ${isSelf ? '' : `
+                <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Delete</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterUsers() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allUsers.filter(u =>
+        u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+      );
+      renderUsers(filtered);
+      document.getElementById('userCount').textContent = `${filtered.length} of ${allUsers.length}`;
+    }
+
+    async function toggleAdmin(userId, checkbox) {
+      const isAdmin = checkbox.checked;
+      const res = await apiFetch(`/api/admin/users/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_admin: isAdmin })
+      });
+      if (res?.ok) {
+        const u = allUsers.find(u => u.id === userId);
+        if (u) u.is_admin = isAdmin ? 1 : 0;
+        const roleCell = checkbox.closest('tr').querySelector('.role-toggle span:last-child');
+        if (roleCell) {
+          roleCell.innerHTML = isAdmin
+            ? '<span class="badge badge-accent">Admin</span>'
+            : '<span class="badge badge-muted">User</span>';
+        }
+        toast(`Role updated`, 'success');
+      } else {
+        checkbox.checked = !isAdmin;
+        toast('Update failed', 'error');
+      }
+    }
+
+    async function deleteUser(userId) {
+      if (!confirm('Delete this user? This cannot be undone.')) return;
+      const res = await apiFetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
+      if (res?.ok) {
+        allUsers = allUsers.filter(u => u.id !== userId);
+        const row = document.getElementById(`user-row-${userId}`);
+        if (row) {
+          row.style.animation = 'fadeOut 0.3s ease forwards';
+          setTimeout(() => row.remove(), 300);
+        }
+        document.getElementById('userCount').textContent = `${allUsers.length} total`;
+        toast('User deleted', 'success');
+      } else {
+        toast('Delete failed', 'error');
+      }
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

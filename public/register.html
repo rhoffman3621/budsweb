@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — BudsWeb Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg-0);
+      padding: 24px 0;
+      overflow-x: hidden;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    .blob-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #4f46e5 0%, transparent 70%);
+      top: -150px; left: -100px;
+      animation: floatBlob 20s ease-in-out infinite;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #7c3aed 0%, transparent 70%);
+      bottom: -100px; right: -80px;
+      animation: floatBlob 16s ease-in-out infinite reverse;
+    }
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -50px) scale(1.06); }
+      66% { transform: translate(-25px, 35px) scale(0.94); }
+    }
+
+    .auth-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.4);
+    }
+    .auth-logo h1 { font-size: 1.6rem; font-weight: 700; }
+    .auth-logo p { color: var(--text-2); font-size: 0.9rem; margin-top: 4px; }
+
+    .auth-card {
+      background: rgba(20, 20, 42, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,0.03);
+      animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .auth-title { font-size: 1.35rem; font-weight: 600; margin-bottom: 6px; }
+    .auth-subtitle { color: var(--text-2); font-size: 0.88rem; margin-bottom: 28px; }
+
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+    .auth-submit { width: 100%; justify-content: center; margin-top: 8px; }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0;
+      color: var(--text-3);
+      font-size: 0.8rem;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.88rem;
+      color: var(--text-2);
+    }
+
+    .error-msg {
+      background: var(--danger-dim);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: var(--danger);
+      display: none;
+    }
+    .error-msg.visible { display: block; animation: fadeIn 0.2s ease; }
+
+    .password-wrapper { position: relative; }
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-3);
+      font-size: 16px;
+      padding: 4px;
+      transition: color var(--transition);
+    }
+    .toggle-password:hover { color: var(--text-1); }
+
+    .password-strength {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--bg-3);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .password-strength-bar {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s ease, background 0.3s ease;
+      width: 0%;
+    }
+    .strength-weak { background: var(--danger); }
+    .strength-fair { background: #f59e0b; }
+    .strength-good { background: #3b82f6; }
+    .strength-strong { background: var(--success); }
+
+    .terms {
+      font-size: 0.8rem;
+      color: var(--text-3);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="auth-wrapper">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🖼</div>
+      <h1 class="gradient-text">BudsWeb</h1>
+      <p>Join the gallery community</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-subtitle">Free access to thousands of wallpapers</p>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <form class="auth-form" id="registerForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-input" type="text" id="username" name="username"
+            placeholder="cooluser" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-input" type="email" id="email" name="email"
+            placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrapper">
+            <input class="form-input" type="password" id="password" name="password"
+              placeholder="Min. 6 characters" autocomplete="new-password" required />
+            <button type="button" class="toggle-password" onclick="togglePassword('password')">👁</button>
+          </div>
+          <div class="password-strength">
+            <div class="password-strength-bar" id="strengthBar"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm">Confirm password</label>
+          <div class="password-wrapper">
+            <input class="form-input" type="password" id="confirm" name="confirm"
+              placeholder="Same password again" autocomplete="new-password" required />
+            <button type="button" class="toggle-password" onclick="togglePassword('confirm')">👁</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg auth-submit" id="submitBtn">
+          Create Account
+        </button>
+
+        <p class="terms">By signing up, you agree to browse beautiful wallpapers 🎨</p>
+      </form>
+
+      <div class="auth-divider">or</div>
+
+      <div class="auth-footer">
+        Already have an account?
+        <a href="/login.html">Sign in →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('bw_token');
+    if (token) window.location.href = '/';
+
+    function togglePassword(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    document.getElementById('password').addEventListener('input', (e) => {
+      const v = e.target.value;
+      const bar = document.getElementById('strengthBar');
+      let strength = 0;
+      if (v.length >= 6) strength++;
+      if (v.length >= 10) strength++;
+      if (/[A-Z]/.test(v) && /[0-9]/.test(v)) strength++;
+      if (/[^A-Za-z0-9]/.test(v)) strength++;
+
+      const pct = ['0%', '25%', '50%', '75%', '100%'][strength];
+      const cls = ['', 'strength-weak', 'strength-fair', 'strength-good', 'strength-strong'][strength];
+      bar.style.width = pct;
+      bar.className = `password-strength-bar ${cls}`;
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (!username || !email || !password) return showError('All fields are required.');
+      if (password.length < 6) return showError('Password must be at least 6 characters.');
+      if (password !== confirm) return showError('Passwords do not match.');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Creating account…';
+      document.getElementById('errorMsg').classList.remove('visible');
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Registration failed');
+
+        localStorage.setItem('bw_token', data.token);
+        localStorage.setItem('bw_user', JSON.stringify(data.user));
+        window.location.href = '/';
+      } catch (err) {
+        showError(err.message);
+        btn.disabled = false;
+        btn.innerHTML = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

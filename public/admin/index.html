@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — BudsWeb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/admin/css/admin.css" />
+</head>
+<body class="admin-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="nav-logo-icon">🖼</div>
+      <span>BudsWeb</span>
+    </div>
+    <div class="sidebar-label">Admin Panel</div>
+
+    <nav class="sidebar-nav">
+      <a href="/admin/" class="sidebar-link active">
+        <span class="sidebar-icon">◈</span> Dashboard
+      </a>
+      <a href="/admin/upload.html" class="sidebar-link">
+        <span class="sidebar-icon">⬆</span> Upload Images
+      </a>
+      <a href="/admin/users.html" class="sidebar-link">
+        <span class="sidebar-icon">◎</span> Users
+      </a>
+      <a href="/" class="sidebar-link">
+        <span class="sidebar-icon">↩</span> View Gallery
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-user-info" id="adminUserInfo">
+        <div class="nav-avatar" id="adminAvatar">A</div>
+        <div>
+          <div class="admin-username" id="adminUsername">Admin</div>
+          <div class="admin-role">Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm w-full" onclick="logout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="admin-main">
+    <header class="admin-header">
+      <div>
+        <h1 class="admin-page-title">Dashboard</h1>
+        <p class="text-muted text-sm">Welcome back — here's what's happening</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a href="/admin/upload.html" class="btn btn-primary">
+          ⬆ Upload Image
+        </a>
+      </div>
+    </header>
+
+    <!-- Stat cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-purple">🖼</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statImages">—</div>
+          <div class="stat-label">Total Wallpapers</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-blue">◎</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statUsers">—</div>
+          <div class="stat-label">Registered Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon stat-icon-green">⬇</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statDownloads">—</div>
+          <div class="stat-label">Total Downloads</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tables -->
+    <div class="admin-grid-2">
+      <!-- Recent Uploads -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Uploads</h3>
+          <a href="/admin/upload.html" class="btn btn-ghost btn-sm">Upload →</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="recentImagesTable">
+            <thead>
+              <tr><th>Preview</th><th>Title</th><th>⬇</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody id="recentImagesBody">
+              <tr><td colspan="5" class="table-loading"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Recent Users</h3>
+          <a href="/admin/users.html" class="btn btn-ghost btn-sm">All users →</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="recentUsersTable">
+            <thead>
+              <tr><th>User</th><th>Email</th><th>Joined</th></tr>
+            </thead>
+            <tbody id="recentUsersBody">
+              <tr><td colspan="3" class="table-loading"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    async function initDashboard() {
+      const res = await apiFetch('/api/admin/stats');
+      if (!res) return;
+      const data = await res.json();
+
+      animateCount('statImages', data.totalImages);
+      animateCount('statUsers', data.totalUsers);
+      animateCount('statDownloads', data.totalDownloads);
+
+      // Recent images
+      const imgBody = document.getElementById('recentImagesBody');
+      if (data.recentImages.length === 0) {
+        imgBody.innerHTML = '<tr><td colspan="5" class="text-muted" style="text-align:center;padding:24px">No images yet</td></tr>';
+      } else {
+        imgBody.innerHTML = data.recentImages.map(img => `
+          <tr>
+            <td>
+              <img src="/uploads/${img.filename}" alt="" class="table-thumb"
+                onerror="this.style.display='none'" />
+            </td>
+            <td><span class="table-title">${escHtml(img.title || formatFilename(img.original_name))}</span></td>
+            <td>${img.downloads}</td>
+            <td class="text-muted">${formatDate(img.created_at)}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="deleteImage(${img.id}, this)">✕</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Recent users
+      const usrBody = document.getElementById('recentUsersBody');
+      if (data.recentUsers.length === 0) {
+        usrBody.innerHTML = '<tr><td colspan="3" class="text-muted" style="text-align:center;padding:24px">No users yet</td></tr>';
+      } else {
+        usrBody.innerHTML = data.recentUsers.map(u => `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="nav-avatar" style="width:28px;height:28px;font-size:11px">${u.username[0].toUpperCase()}</div>
+                <span class="table-title">${escHtml(u.username)}</span>
+              </div>
+            </td>
+            <td class="text-muted">${escHtml(u.email)}</td>
+            <td class="text-muted">${formatDate(u.created_at)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function deleteImage(id, btn) {
+      if (!confirm('Delete this image permanently?')) return;
+      btn.disabled = true;
+      const res = await apiFetch(`/api/admin/images/${id}`, { method: 'DELETE' });
+      if (res?.ok) {
+        btn.closest('tr').style.animation = 'fadeOut 0.3s ease forwards';
+        setTimeout(() => btn.closest('tr').remove(), 300);
+        toast('Image deleted', 'success');
+      } else {
+        toast('Delete failed', 'error');
+        btn.disabled = false;
+      }
+    }
+
+    function animateCount(id, target) {
+      const el = document.getElementById(id);
+      let current = 0;
+      const step = Math.ceil(target / 40);
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = current.toLocaleString();
+        if (current >= target) clearInterval(timer);
+      }, 30);
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>

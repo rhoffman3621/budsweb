@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BudsWeb Gallery — Premium Device Wallpapers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/gallery.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🖼</div>
+      <span>BudsWeb</span>
+    </div>
+    <div class="nav-actions">
+      <div class="nav-user" id="navUser">
+        <div class="nav-avatar" id="navAvatar">?</div>
+        <span id="navUsername">Loading…</span>
+      </div>
+      <a href="/admin/" id="adminLink" class="btn btn-ghost btn-sm" style="display:none">
+        Admin ↗
+      </a>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ── Hero / Parallax ────────────────────────────────────────── -->
+  <header class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-particles" id="heroParticles"></div>
+    <div class="hero-content" id="heroContent">
+      <div class="hero-badge">
+        <span class="badge badge-accent">✦ New arrivals weekly</span>
+      </div>
+      <h1 class="hero-title">
+        Beautiful wallpapers<br />
+        <span class="gradient-text">for every screen</span>
+      </h1>
+      <p class="hero-subtitle">
+        Curated backgrounds for phones, tablets, and desktops.<br />
+        Download in full resolution, completely free.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})">
+          Browse Gallery ↓
+        </button>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-num" id="statTotal">–</span>
+            <span class="hero-stat-label">Wallpapers</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-num" id="statDownloads">–</span>
+            <span class="hero-stat-label">Downloads</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+    </div>
+  </header>
+
+  <!-- ── Gallery ────────────────────────────────────────────────── -->
+  <main class="gallery-section" id="gallery">
+    <div class="gallery-header">
+      <h2>All Wallpapers</h2>
+      <p class="text-muted">Click any image to preview and download</p>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Infinite scroll trigger -->
+    <div class="load-more-area" id="loadMoreArea">
+      <div class="load-spinner" id="loadSpinner" style="display:none">
+        <div class="spinner"></div>
+        <span>Loading more…</span>
+      </div>
+      <div class="gallery-end" id="galleryEnd" style="display:none">
+        <div class="gallery-end-line"></div>
+        <span>You've seen them all</span>
+        <div class="gallery-end-line"></div>
+      </div>
+    </div>
+    <div id="scrollSentinel" style="height:1px"></div>
+  </main>
+
+  <!-- ── Lightbox Modal ─────────────────────────────────────────── -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="lightbox-backdrop" onclick="closeLightbox()"></div>
+    <div class="lightbox-container">
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+      <button class="lightbox-nav lightbox-prev" id="lbPrev" onclick="navigateLightbox(-1)" aria-label="Previous">‹</button>
+      <button class="lightbox-nav lightbox-next" id="lbNext" onclick="navigateLightbox(1)" aria-label="Next">›</button>
+
+      <div class="lightbox-image-wrap">
+        <img class="lightbox-img" id="lbImg" src="" alt="" />
+        <div class="lightbox-loading" id="lbLoading">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+      <div class="lightbox-info">
+        <div class="lightbox-meta">
+          <h3 class="lightbox-title" id="lbTitle">Untitled</h3>
+          <p class="lightbox-desc" id="lbDesc"></p>
+          <div class="lightbox-tags" id="lbTags"></div>
+        </div>
+        <div class="lightbox-actions">
+          <div class="lightbox-stats">
+            <span class="lightbox-stat"><span id="lbDownloads">0</span> downloads</span>
+          </div>
+          <button class="btn btn-primary" id="lbDownloadBtn" onclick="downloadCurrentImage()">
+            ⬇ Download Full Res
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Container ────────────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/gallery.js"></script>
+</body>
+</html>
